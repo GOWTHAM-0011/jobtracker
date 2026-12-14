@@ -2,6 +2,7 @@ const request = require('supertest');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const app = require('../src/app');
+const Application = require('../src/models/Application');
 
 let mongo;
 beforeAll(async () => {
@@ -35,9 +36,27 @@ describe('Applications API', () => {
     await request(app).post('/api/applications').send(sample);
     await request(app).post('/api/applications').send({ company: 'Acme', role: 'QA', status: 'Offer' });
     const bySearch = await request(app).get('/api/applications?search=frigga');
-    expect(bySearch.body).toHaveLength(1);
+    expect(bySearch.body.items).toHaveLength(1);
+    expect(bySearch.body).toMatchObject({ page: 1, limit: 5, total: 1, totalPages: 1 });
     const byStatus = await request(app).get('/api/applications?status=Offer');
-    expect(byStatus.body[0].company).toBe('Acme');
+    expect(byStatus.body.items[0].company).toBe('Acme');
+  });
+
+  test('paginates filtered results and normalizes invalid pagination values', async () => {
+    await Application.insertMany(
+      ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'].map((company, index) => ({
+        company,
+        role: 'Developer',
+        appliedDate: new Date(`2024-01-0${index + 1}`)
+      }))
+    );
+
+    const page = await request(app).get('/api/applications?sort=company&page=2&limit=2');
+    expect(page.body.items.map((item) => item.company)).toEqual(['Charlie', 'Delta']);
+    expect(page.body).toMatchObject({ page: 2, limit: 2, total: 6, totalPages: 3 });
+
+    const normalized = await request(app).get('/api/applications?page=0&limit=100');
+    expect(normalized.body).toMatchObject({ page: 1, limit: 50, total: 6, totalPages: 1 });
   });
 
   test('updates and deletes', async () => {

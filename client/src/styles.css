@@ -16,6 +16,7 @@ button.danger { background:#dc2626; }
 .row, .filters, .actions { display:flex; gap:8px; align-items:center; }
 .filters { margin-bottom:12px; }
 .filters select { width:170px; }
+.pagination { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:12px; }
 .stats { display:grid; grid-template-columns: repeat(5,1fr); gap:10px; margin:16px 0; }
 .stat { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
 .stat strong { display:block; font-size:1.5rem; } .stat span { color:var(--muted); font-size:.85rem; }

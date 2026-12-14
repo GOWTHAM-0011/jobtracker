@@ -1,10 +1,17 @@
 const Application = require('../models/Application');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const parsePositiveInteger = (value, fallback) => {
+  if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return fallback;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) ? parsed : fallback;
+};
 
 exports.list = async (req, res, next) => {
   try {
     const { status, search, sort } = req.query;
+    const page = parsePositiveInteger(req.query.page, 1);
+    const limit = Math.min(parsePositiveInteger(req.query.limit, 5), 50);
     const filter = {};
     if (status) filter.status = status;
     if (search) {
@@ -17,8 +24,12 @@ exports.list = async (req, res, next) => {
       company: { company: 1 }
     };
     const sortBy = sortOptions[sort] || sortOptions.newest;
-    const apps = await Application.find(filter).sort(sortBy);
-    res.json(apps);
+    const total = await Application.countDocuments(filter);
+    const items = await Application.find(filter)
+      .sort(sortBy)
+      .skip((page - 1) * limit)
+      .limit(limit);
+    res.json({ items, page, limit, total, totalPages: Math.ceil(total / limit) });
   } catch (err) { next(err); }
 };
 
