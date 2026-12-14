@@ -50,7 +50,11 @@ cd server && npm test
 | DELETE | /api/applications/:id | Delete |
 
 ## Screenshots
-_Add screenshots here (docs/screenshot-1.png)._
+![App list with stats, search, sort and pagination](docs/app-list.png)
+
+![Form validation error](docs/validation-error.png)
+
+![Data stored in MongoDB Atlas](docs/atlas-data.png)
 
 ## Known Limitations
 - No authentication (single-user)
@@ -62,3 +66,4 @@ Fill with 3-5 real entries, each: **Task / Prompt / What Code0 produced / What I
 
 1. _Example: Mongoose schema and validation rules for Application — I verified enum/maxlength by sending bad payloads with Postman._
 2. ...
+
