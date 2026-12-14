@@ -9,6 +9,7 @@ export default function App() {
   const [stats, setStats] = useState({});
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('newest');
   const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -16,7 +17,7 @@ export default function App() {
   const load = useCallback(async () => {
     try {
       setError('');
-      const [list, s] = await Promise.all([api.list(status, search), api.stats()]);
+      const [list, s] = await Promise.all([api.list(status, search, sort), api.stats()]);
       setItems(list);
       setStats(s);
     } catch (err) {
@@ -24,7 +25,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [status, search]);
+  }, [status, search, sort]);
 
   useEffect(() => {
     const t = setTimeout(load, 250); // debounce search typing
@@ -60,6 +61,11 @@ export default function App() {
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">All statuses</option>
               {['Applied', 'Interview', 'Offer', 'Rejected'].map((s) => <option key={s}>{s}</option>)}
+            </select>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort applications">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="company">Company (A-Z)</option>
             </select>
           </div>
           {loading ? <p className="empty">Loading...</p> : (

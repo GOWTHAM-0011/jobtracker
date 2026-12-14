@@ -4,14 +4,20 @@ const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 exports.list = async (req, res, next) => {
   try {
-    const { status, search } = req.query;
+    const { status, search, sort } = req.query;
     const filter = {};
     if (status) filter.status = status;
     if (search) {
       const rx = new RegExp(escapeRegex(search), 'i');
       filter.$or = [{ company: rx }, { role: rx }];
     }
-    const apps = await Application.find(filter).sort({ appliedDate: -1 });
+    const sortOptions = {
+      newest: { appliedDate: -1 },
+      oldest: { appliedDate: 1 },
+      company: { company: 1 }
+    };
+    const sortBy = sortOptions[sort] || sortOptions.newest;
+    const apps = await Application.find(filter).sort(sortBy);
     res.json(apps);
   } catch (err) { next(err); }
 };

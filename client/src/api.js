@@ -11,7 +11,7 @@ async function request(url, options) {
 }
 
 export const api = {
-  list: (status = '', search = '') => request(`${BASE}?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`),
+  list: (status = '', search = '', sort = 'newest') => request(`${BASE}?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}&sort=${encodeURIComponent(sort)}`),
   stats: () => request(`${BASE}/stats`),
   create: (body) => request(BASE, { method: 'POST', body: JSON.stringify(body) }),
   update: (id, body) => request(`${BASE}/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
